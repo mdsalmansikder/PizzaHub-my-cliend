@@ -1,36 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PizzaHub — Pizza Ordering & Delivery Platform (Frontend)
 
-## Getting Started
+PizzaHub is a full-stack pizza ordering, local pizzeria marketplace, and delivery management platform built with Next.js App Router, TypeScript, Tailwind CSS, Better Auth, and Stripe.
 
-First, run the development server:
+## Features
+
+- **Public Marketplace**:
+  - Hero banner, featured approved menu items (public to guests and customers, hidden from signed-in vendors), 6 curated pizza categories, ordering workflow, and vendor partner section.
+  - **Browse Menu (`/menu`)** with server-backed search (name & description), category filtering, location filtering, price sorting (`newest`, `price_asc`, `price_desc`), pagination, and URL query synchronization.
+  - **Menu Details (`/menu/[id]`)** with photo gallery and customer delivery order form (date, address, optional kitchen note).
+  - Custom 404 page (`/not-found`).
+- **Authentication & Role-Based Access**:
+  - Email/Password Sign Up & Sign In + Google OAuth via Better Auth.
+  - Role selection during registration (`customer` or `vendor`; public `admin` registration is blocked).
+  - Immediate Navbar & session synchronization backed by JWT + `/api/users/me`.
+- **Customer Dashboard (`/dashboard/customer`)**:
+  - Live order statistics, recent orders, full order history, pending-order cancellation, and profile settings with ImgBB photo upload.
+- **Vendor Dashboard (`/dashboard/vendor`)**:
+  - Kitchen overview & order status charts, menu item CRUD (`pending`, `approved`, `rejected`, `inactive`), ImgBB image uploads, Free plan 3-item limit enforcement, incoming order acceptance/rejection, and Stripe Vendor Premium subscription management.
+- **Admin Dashboard (`/dashboard/admin`)**:
+  - Platform KPIs & charts, user search/role filtering & block/unblock controls, menu item approval/rejection/deactivation queue, and Stripe subscription transaction history.
+
+## Technology Stack
+
+- **Framework**: Next.js `16.5.1` (App Router, Turbopack, Cache Components, React Compiler)
+- **Language**: TypeScript `^5`, React `19.3.1`
+- **Styling & UI**: Tailwind CSS `4.3.3`, ShadCN-style UI primitives, `lucide-react`, `framer-motion`, `sonner`, `clsx`, `tailwind-merge`
+- **Authentication**: `better-auth` (`jwtClient`, `useSession`, `signIn`, `signUp`, `signOut`)
+- **Payments**: `@stripe/stripe-js` (Vendor Premium subscription via backend Stripe Checkout & Webhook)
+
+## Installation & Local Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` in the frontend root with the required environment variable names (never commit `.env` or `.env.local`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `NEXT_PUBLIC_SERVER_URL` — Backend Express API base URL (e.g., `http://localhost:8000`)
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the **backend** `.env` only. See the backend README for Google Cloud Console configuration and the exact callback URI. Never place OAuth secrets or Stripe secret keys in frontend environment files.
 
-## Learn More
+### Local Run Commands
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Development server
+npm run dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# TypeScript check
+npx tsc --noEmit
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# ESLint check
+npm run lint
 
-## Deploy on Vercel
+# Production build & start
+npm run build
+npm run start
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Advanced Search & Sorting (`/menu`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Browse Menu page synchronizes filters (`search`, `category`, `location`, `sort`, `page`) with the URL query string and queries `GET /api/menu-items` on the backend:
+- **Search**: Case-insensitive regex match across `itemName` and `description`.
+- **Category & Location**: Server-side filtering for approved & active menu items only.
+- **Sorting**: Supports `newest` (default), `price_asc`, and `price_desc`.
+- **Pagination**: Server-side `page` and `limit` with `totalPages` metadata.
+
+## Role-Based Routing
+
+`RoleGuard` (`src/components/role-guard.tsx`) protects `/dashboard/customer/*`, `/dashboard/vendor/*`, and `/dashboard/admin/*`:
+- Waits for session & `/api/users/me` verification before redirecting, preserving authenticated sessions on page reload.
+- Redirects unauthenticated visitors to `/sign-in?callbackUrl=...`.
+- Displays an Account Suspended screen for blocked users (`isBlocked: true`).
+- Redirects authenticated users with a different role to their own dashboard (`/dashboard/customer`, `/dashboard/vendor`, or `/dashboard/admin`).
+- All authorization is independently enforced by the backend via JWT verification (`verifyToken`) and role middleware (`requireCustomer`, `requireVendor`, `requireAdmin`).
+- Customer order creation is restricted to the authenticated customer role on the backend; hiding the homepage section for vendors is not the authorization boundary.
+
+## Links
+
+- **Live Site**: *(Add deployed Vercel URL)*
+- **Frontend Repository**: *(Add GitHub frontend repo URL)*
+- **Backend Repository**: *(Add GitHub backend repo URL)*
