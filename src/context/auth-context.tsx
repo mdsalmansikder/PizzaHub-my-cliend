@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsBlocked(false);
         return null;
       }
-      return null;
+      throw err;
     } finally {
       setProfileLoading(false);
     }
@@ -67,7 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfileLoading(false);
         return;
       }
-      void refreshUser();
+      void refreshUser().catch((error: unknown) => {
+        const message =
+          error instanceof Error ? error.message : "Unknown profile error.";
+        console.error(`Unable to refresh the authenticated profile: ${message}`);
+      });
     }, 0);
 
     return () => clearTimeout(timer);

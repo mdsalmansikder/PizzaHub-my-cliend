@@ -24,6 +24,7 @@ function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
+  const registered = searchParams.get("registered") === "1";
   const { user, isAuthenticated, isLoading, refreshUser } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -49,7 +50,7 @@ function SignInContent() {
     try {
       setSubmitting(true);
       const res = await signIn.email({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
       });
 
@@ -123,6 +124,15 @@ function SignInContent() {
         </CardHeader>
 
         <CardContent className="space-y-5">
+          {registered && (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+            >
+              Account created. Sign in with your new email and password.
+            </div>
+          )}
+
           {errorMsg && (
             <div
               role="alert"

@@ -53,6 +53,7 @@ function SignUpContent() {
     e.preventDefault();
     if (submitting) return;
     setErrorMsg(null);
+    let accountCreated = false;
 
     if (name.trim().length < 2) {
       setErrorMsg("Full name must be at least 2 characters.");
@@ -70,7 +71,7 @@ function SignUpContent() {
 
       const signUpPayload = {
         name: name.trim(),
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
         image: imageUrl.trim() || undefined,
         role,
@@ -91,6 +92,7 @@ function SignUpContent() {
         toast.error(msg);
         return;
       }
+      accountCreated = true;
 
       // If user picked a local profile image file, upload it via authenticated ImgBB endpoint
       if (selectedFile) {
@@ -106,9 +108,22 @@ function SignUpContent() {
       }
 
       const profile = await refreshUser();
+      if (!profile) {
+        toast.success("Account created. Please sign in to continue.");
+        router.replace("/sign-in?registered=1");
+        return;
+      }
+
       toast.success("Welcome to PizzaHub!");
-      router.replace(getDashboardPathByRole(profile?.role || role));
+      router.replace(getDashboardPathByRole(profile.role));
     } catch (err) {
+      if (accountCreated) {
+        const msg =
+          "Account created, but its session could not be loaded. Please sign in to continue.";
+        toast.error(msg);
+        router.replace("/sign-in?registered=1");
+        return;
+      }
       const msg =
         err instanceof Error ? err.message : "Registration failed. Please try again.";
       setErrorMsg(msg);

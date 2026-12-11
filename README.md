@@ -36,10 +36,13 @@ npm install
 
 Create `.env.local` in the frontend root with the required environment variable names (never commit `.env` or `.env.local`):
 
-- `NEXT_PUBLIC_SERVER_URL` — Backend Express API base URL (e.g., `http://localhost:8000`)
+- `NEXT_PUBLIC_API_URL` — Backend origin, with no `/api` path (e.g., `http://localhost:8000`). This is the preferred frontend variable.
+- `NEXT_PUBLIC_SERVER_URL` — Legacy alias accepted when `NEXT_PUBLIC_API_URL` is unset.
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the **backend** `.env` only. See the backend README for Google Cloud Console configuration and the exact callback URI. Never place OAuth secrets or Stripe secret keys in frontend environment files.
+
+For Vercel, set `NEXT_PUBLIC_API_URL=https://pizza-hub-my-server.vercel.app` in the frontend project and redeploy after changing it. Set `CLIENT_URL`, `BETTER_AUTH_URL`, `MONGODB_URI`, and `BETTER_AUTH_SECRET` in the backend project; see the backend deployment guide for their values.
 
 ### Local Run Commands
 
