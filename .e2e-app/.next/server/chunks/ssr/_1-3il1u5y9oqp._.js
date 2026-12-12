@@ -1,3 +1,0 @@
-(()=>{"use strict";module.exports=[99681,a=>{var b=a.i(87924),c=a.i(72131),d=a.i(50944),e=a.i(75160);a.s(["default",0,function(){let a=(0,d.useRouter)();return(0,c.useEffect)(()=>{a.replace("/dashboard/vendor")},[a]),(0,b.jsx)("div",{className:"flex min-h-[60vh] items-center justify-center",children:(0,b.jsx)(e.f,{className:"h-8 w-8 animate-spin text-[#d63626]"})})}])},75160,a=>{var b=a.i(64831);let c={name:"loader-circle",size:24,node:[["path",{d:"M21 12a9 9 0 1 1-6.219-8.56",key:"13zald"}]],aliases:["loader-2"]};c.node;let d=(0,b.f)(c);a.s(["f",0,d],75160)}];})()
-
-//# sourceMappingURL=_1-3il1u5y9oqp._.js.map
