@@ -1,0 +1,12 @@
+{"timestamp":"00:00:10.327","source":"Server","level":"WARN","message":"⚠ Slow filesystem detected. The benchmark took 263ms. If \\\\?\\E:\\Progrem-Hero -corch\\MIsin Scic asssairment 8,9,10\\assairment 09 class\\my-fontend-client\\.e2e-app\\.next\\dev is a network drive, consider moving it to a local folder.\nSee more: https://nextjs.org/docs/app/guides/local-development"}
+{"timestamp":"00:00:12.351","source":"Server","level":"LOG","message":"- Cache Components enabled"}
+{"timestamp":"00:00:12.351","source":"Server","level":"LOG","message":"- Partial Prefetching enabled"}
+{"timestamp":"00:00:12.351","source":"Server","level":"LOG","message":"- Experiments (use with caution):"}
+{"timestamp":"00:00:12.351","source":"Server","level":"LOG","message":"  ✓ agentFeedback"}
+{"timestamp":"00:00:12.351","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:15.379","source":"Server","level":"LOG","message":"○ Compiling / ..."}
+{"timestamp":"00:00:57.075","source":"Server","level":"LOG","message":"○ Compiling /menu ..."}
+{"timestamp":"00:01:05.652","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:01:11.836","source":"Server","level":"LOG","message":"○ Compiling /checkout ..."}
+{"timestamp":"00:01:12.330","source":"Server","level":"LOG","message":"✓ Finished filesystem cache database compaction in 18.9s"}
+{"timestamp":"00:01:54.660","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

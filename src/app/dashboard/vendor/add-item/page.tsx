@@ -323,6 +323,7 @@ export default function VendorAddItemPage() {
                         <Image
                           src={img}
                           alt={`Uploaded preview ${i + 1}`}
+                          unoptimized
                           fill
                           sizes="96px"
                           className="object-cover"

@@ -97,6 +97,7 @@ function VendorProfileContent({
               <Image
                 src={vendor.image}
                 alt={vendor.businessName}
+                unoptimized
                 fill
                 sizes="96px"
                 className="object-cover"

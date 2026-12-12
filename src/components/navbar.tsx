@@ -11,11 +11,13 @@ import {
   Menu,
   Pizza,
   Settings,
+  ShoppingCart,
   User as UserIcon,
   X,
   Crown,
 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
+import { useCart } from "@/context/cart-context";
 import { getDashboardPathByRole } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,6 +27,7 @@ const emptySubscribe = () => () => {};
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { totalItems, isHydrated: cartHydrated } = useCart();
   const hydrated = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -126,8 +129,26 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Auth / Profile */}
+        {/* Cart + Auth / Profile */}
         <div className="hidden items-center gap-3 md:flex">
+          <Link
+            href="/cart"
+            className="relative inline-flex items-center gap-2 rounded-xl border border-[#eadfd3] bg-white px-3 py-2 text-sm font-semibold text-[#1a1614] shadow-xs transition hover:border-[#d63626]/40 hover:bg-[#fffdf9]"
+            aria-label="Open pizza cart"
+          >
+            <ShoppingCart className="h-4 w-4 text-[#d63626]" />
+            <span className="hidden lg:inline">Cart</span>
+            <span
+              suppressHydrationWarning
+              className={cn(
+                "absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#d63626] px-1 text-[10px] font-bold text-white",
+                !cartHydrated || totalItems <= 0 ? "hidden" : ""
+              )}
+            >
+              {totalItems > 99 ? "99+" : totalItems}
+            </span>
+          </Link>
+
           {!hydrated || isLoading ? (
             <div className="h-10 w-32 animate-pulse rounded-xl bg-[#f7f0e8]" />
           ) : isAuthenticated && user ? (
@@ -145,6 +166,7 @@ export function Navbar() {
                     alt={user.name || "User"}
                     width={32}
                     height={32}
+                    unoptimized
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
@@ -254,6 +276,24 @@ export function Navbar() {
           </div>
 
           <div className="mt-4 border-t border-[#f0e6dc] pt-4">
+            <Link
+              href="/cart"
+              className="mb-3 flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-[#1a1614] hover:bg-[#f7f0e8]"
+            >
+              <span className="flex items-center gap-2">
+                <ShoppingCart className="h-4 w-4 text-[#d63626]" />
+                Cart
+              </span>
+              <span
+                suppressHydrationWarning
+                className={cn(
+                  "rounded-full bg-[#d63626] px-2 py-0.5 text-xs font-bold text-white",
+                  !cartHydrated || totalItems <= 0 ? "hidden" : ""
+                )}
+              >
+                {totalItems > 99 ? "99+" : totalItems}
+              </span>
+            </Link>
             {isAuthenticated && user ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-3 px-2">
@@ -263,6 +303,7 @@ export function Navbar() {
                       alt={user.name || "User"}
                       width={36}
                       height={36}
+                      unoptimized
                       className="h-9 w-9 rounded-full object-cover"
                     />
                   ) : (

@@ -226,6 +226,7 @@ export default function VendorMenuItemsPage() {
                       <Image
                         src={item.images?.[0] || "/pizza-placeholder.svg"}
                         alt={item.itemName}
+                        unoptimized
                         fill
                         sizes="96px"
                         className="object-cover"

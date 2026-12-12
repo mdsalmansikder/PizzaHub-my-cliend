@@ -93,6 +93,7 @@ export default function VendorProfilePage() {
                   <Image
                     src={image}
                     alt={businessName || name || "Vendor"}
+                    unoptimized
                     width={64}
                     height={64}
                     className="h-16 w-16 rounded-full border border-[#eadfd3] object-cover"

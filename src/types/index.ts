@@ -75,14 +75,33 @@ export type OrderStatus =
   | "rejected"
   | "cancelled";
 
+export interface OrderItem {
+  itemId: string;
+  itemName: string;
+  itemImage?: string | null;
+  itemPrice: number;
+  originalPrice?: number;
+  discountPercent?: number;
+  quantity: number;
+  lineTotal: number;
+}
+
 export interface Order {
   _id: string;
+  orderNumber?: string;
+  orderGroupId?: string;
+  items?: OrderItem[];
   itemId: string;
   itemName?: string;
   itemPrice?: number;
   originalPrice?: number;
   discountPercent?: number;
   itemImage?: string | null;
+  itemCount?: number;
+  quantity?: number;
+  subtotal?: number;
+  total?: number;
+  currency?: string;
   vendorId: string;
   vendorName?: string;
   customerId: string;

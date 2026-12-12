@@ -2,19 +2,54 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { MapPin, ArrowRight, Store } from "lucide-react";
+import { toast } from "sonner";
+import { MapPin, ArrowRight, ShoppingCart, Store } from "lucide-react";
 import type { MenuItem } from "@/types";
 import { formatCurrency } from "@/lib/constants";
+import { useCart } from "@/context/cart-context";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }) {
+  const router = useRouter();
+  const { addItem, getQuantity } = useCart();
   const coverImage = item.images?.[0] || "/pizza-placeholder.svg";
   const discount = Number(item.discountPercent) || 0;
   const effectivePrice =
     discount > 0
       ? Math.round(item.price * (1 - discount / 100) * 100) / 100
       : item.price;
+  const isAvailable = item.isAvailable !== false && item.status === "approved";
+  const inCart = getQuantity(item._id);
+
+  const handleAddToCart = () => {
+    if (!isAvailable) {
+      toast.error("This pizza is currently unavailable.");
+      return;
+    }
+    addItem(
+      {
+        itemId: item._id,
+        itemName: item.itemName,
+        itemImage: item.images?.[0] || null,
+        unitPrice: effectivePrice,
+        originalPrice: item.price,
+        discountPercent: discount,
+        vendorId: item.vendorId,
+        vendorName: item.vendorName,
+      },
+      1
+    );
+    toast.success(`${item.itemName} added to your cart.`);
+  };
+
+  const handleCardClick = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button")) return;
+    router.push(`/menu/${item._id}`);
+  };
 
   return (
     <motion.article
@@ -22,13 +57,15 @@ export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.25) }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-[#eadfd3] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#d63626]/8"
+      onClick={handleCardClick}
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#eadfd3] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#d63626]/8"
     >
       <Link href={`/menu/${item._id}`} className="relative aspect-[16/11] w-full overflow-hidden bg-[#f7f0e8]">
         <Image
           src={coverImage}
           alt={item.itemName}
           fill
+          unoptimized
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
@@ -39,6 +76,11 @@ export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }
           {discount > 0 && (
             <Badge variant="danger" className="shadow-xs">
               -{discount}% OFF
+            </Badge>
+          )}
+          {!isAvailable && (
+            <Badge variant="outline" className="bg-white/95 text-red-700 shadow-xs">
+              Unavailable
             </Badge>
           )}
         </div>
@@ -61,6 +103,23 @@ export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }
             {item.description}
           </p>
         </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
+          className="mt-4 w-full gap-2"
+          disabled={!isAvailable}
+          onClick={handleAddToCart}
+        >
+          <ShoppingCart className="h-4 w-4" />
+          {isAvailable ? "Add to Cart" : "Currently Unavailable"}
+          {inCart > 0 && (
+            <span className="ml-1 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold">
+              {inCart} in cart
+            </span>
+          )}
+        </Button>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f3ebe2] pt-3.5 text-xs text-[#6b5e57]">
           <div className="flex items-center gap-3 min-w-0">

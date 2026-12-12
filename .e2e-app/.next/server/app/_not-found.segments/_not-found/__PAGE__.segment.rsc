@@ -1,0 +1,37 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/3m7s1fyzfqzu7.js"
+4:"/_next/static/chunks/2cdeck-gcq2qt.js"
+5:"/_next/static/chunks/2h0q9uibxhe9v.js"
+6:"/_next/static/chunks/1_umt_zup_dt4.js"
+7:"/_next/static/chunks/2fwt15ng7lxuo.js"
+8:I[39756,["$3","$4","$5","$6","$7"],"default"]
+9:I[37457,["$3","$4","$5","$6","$7"],"default"]
+e:I[5014,["$3","$4","$5","$6","$7"],"default"]
+f:I[22016,["$3","$4","$5","$6","$7"],""]
+10:I[97367,["$3","$4","$5","$6","$7"],"OutletBoundary"]
+11:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[97367,["$3","$4","$5","$6","$7"],"$15"]
+17:"MetadataBoundary"
+18:I[97367,["$3","$4","$5","$6","$7"],"$17"]
+19:I[27201,["$3","$4","$5","$6","$7"],"IconMark"]
+b:X
+b:C
+c:X
+c:300
+c:C
+14:X
+14:C
+d:[["children",{"s":"__PAGE__","h":114850,"d":{"r":["$","$2","c",{"children":[["$","div",null,{"className":"mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center px-4 py-16 text-center","children":[["$","div",null,{"className":"mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-[#fff1e6] text-[#d63626]","children":["$","$Le",null,{"icon":{"name":"pizza","size":24,"node":[["path",{"d":"m12 14-1 1","key":"11onhr"}],["path",{"d":"m13.75 18.25-1.25 1.42","key":"1yisr3"}],["path",{"d":"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12","key":"1qtqk6"}],["path",{"d":"M18.8 9.3a1 1 0 0 0 2.1 7.7","key":"fbbbr2"}],["path",{"d":"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z","key":"1hyfdd"}]]},"className":"h-10 w-10"}]}],["$","p",null,{"className":"text-xs font-bold uppercase tracking-widest text-[#d63626]","children":"404 — Slice Not Found"}],["$","h1",null,{"className":"mt-2 font-display text-4xl font-bold text-[#1a1614]","children":"Looks Like This Page Left the Oven"}],["$","p",null,{"className":"mt-3 text-sm leading-relaxed text-[#6b5e57]","children":"The route you requested does not exist or may have been moved. Head back to the homepage or explore our fresh pizza menu."}],["$","div",null,{"className":"mt-8 flex flex-wrap justify-center gap-3","children":[["$","$Lf",null,{"href":"/","children":["$","button",null,{"className":"inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63626] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55 bg-[#d63626] text-white hover:bg-[#b82a1c] shadow-sm shadow-[#d63626]/20 h-10 px-4 text-sm rounded-xl","children":"Back to Home"}]}],["$","$Lf",null,{"href":"/menu","children":["$","button",null,{"className":"inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d63626] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55 border border-[#eadfd3] bg-white text-[#1a1614] hover:bg-[#f7f0e8] h-10 px-4 text-sm rounded-xl","children":"Browse Menu"}]}]]}]]}],null,["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]]}],"p":"$@13","v":"$14","s":"$c"}}]]
+1:[["children",{"s":"/_not-found","h":114754,"d":{"r":["$","$2","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"p":"$@a","v":"$b","s":"$c"},"c":"$Qd"}]]
+1b:X
+1b:C
+1e:X
+1e:C
+0:{"t":{"t":{"s":"","h":114706,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"PizzaHub — Pizza Ordering & Delivery Platform"}],["$","meta","1",{"name":"description","content":"Order artisan wood-fired pizzas from local pizzerias, track deliveries in real time, and grow your pizza kitchen with PizzaHub."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L19","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1a","v":"$1b","s":"$c"}},"u":"$@1c","a":"$@1d","b":"5NV5nfWaxWpB9mGu-n6cL","r":"$1e"}
+12:null
+1c:false
+1d:[]
+a:"$undefined"
+1a:"$undefined"
+13:"$undefined"

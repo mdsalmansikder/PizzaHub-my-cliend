@@ -63,6 +63,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/dashboard/admin", label: "Overview", icon: "dashboard" },
   { href: "/dashboard/admin/users", label: "Manage Users", icon: "users" },
   { href: "/dashboard/admin/menu-items", label: "Manage Menu Items", icon: "approvals" },
+  { href: "/dashboard/admin/orders", label: "Manage Orders", icon: "orders" },
   { href: "/dashboard/admin/transactions", label: "Transactions", icon: "transactions" },
 ];
 

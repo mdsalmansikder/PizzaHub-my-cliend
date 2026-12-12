@@ -6,7 +6,7 @@ PizzaHub is a full-stack pizza ordering, local pizzeria marketplace, and deliver
 
 - **Public Marketplace**:
   - Hero banner, featured approved menu items (public to guests and customers, hidden from signed-in vendors), 6 curated pizza categories, ordering workflow, and vendor partner section.
-  - **Browse Menu (`/menu`)** with server-backed search (name & description), category filtering, location filtering, price sorting (`newest`, `price_asc`, `price_desc`), pagination, and URL query synchronization.
+  - **Browse Menu (`/menu`)** with server-backed search (name & description), category filtering, location filtering, sorting (`newest`, `popular`, `price_asc`, `price_desc`), pagination, and URL query synchronization.
   - **Menu Details (`/menu/[id]`)** with photo gallery and customer delivery order form (date, address, optional kitchen note).
   - Custom 404 page (`/not-found`).
 - **Authentication & Role-Based Access**:
@@ -28,6 +28,10 @@ PizzaHub is a full-stack pizza ordering, local pizzeria marketplace, and deliver
 - **Authentication**: `better-auth` (`jwtClient`, `useSession`, `signIn`, `signUp`, `signOut`)
 - **Payments**: `@stripe/stripe-js` (Vendor Premium subscription via backend Stripe Checkout & Webhook)
 
+## Remote Image Handling
+
+User- and vendor-provided image URLs bypass the Next.js image optimizer to prevent server-side fetches to arbitrary hosts. The optimizer allowlist is limited to the fixed homepage hero image.
+
 ## Installation & Local Setup
 
 ```bash
@@ -38,7 +42,6 @@ Create `.env.local` in the frontend root with the required environment variable 
 
 - `NEXT_PUBLIC_API_URL` — Backend origin, with no `/api` path (e.g., `http://localhost:8000`). This is the preferred frontend variable.
 - `NEXT_PUBLIC_SERVER_URL` — Legacy alias accepted when `NEXT_PUBLIC_API_URL` is unset.
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — Stripe publishable key
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the **backend** `.env` only. See the backend README for Google Cloud Console configuration and the exact callback URI. Never place OAuth secrets or Stripe secret keys in frontend environment files.
 
@@ -66,7 +69,7 @@ npm run start
 The Browse Menu page synchronizes filters (`search`, `category`, `location`, `sort`, `page`) with the URL query string and queries `GET /api/menu-items` on the backend:
 - **Search**: Case-insensitive regex match across `itemName` and `description`.
 - **Category & Location**: Server-side filtering for approved & active menu items only.
-- **Sorting**: Supports `newest` (default), `price_asc`, and `price_desc`.
+- **Sorting**: Supports `newest` (default), `popular`, `price_asc`, and `price_desc`.
 - **Pagination**: Server-side `page` and `limit` with `totalPages` metadata.
 
 ## Role-Based Routing

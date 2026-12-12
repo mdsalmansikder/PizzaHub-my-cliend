@@ -5,7 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Calendar, Check, Loader2, MapPin, User as UserIcon, X } from "lucide-react";
 import { ApiError, ordersApi } from "@/lib/api-client";
-import { formatDate, formatDateTime } from "@/lib/constants";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/constants";
 import type { Order, OrderStatus } from "@/types";
 import { RoleGuard } from "@/components/role-guard";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -118,32 +118,73 @@ export default function VendorOrdersPage() {
           </Card>
         ) : (
           <div className="space-y-4">
-            {orders.map((order) => (
+            {orders.map((order) => {
+              const orderItems =
+                order.items && order.items.length > 0
+                  ? order.items
+                  : [
+                      {
+                        itemId: order.itemId,
+                        itemName: order.itemName || "Menu Item",
+                        quantity: order.quantity || 1,
+                        lineTotal: order.total || order.itemPrice || 0,
+                      },
+                    ];
+              const orderTotal =
+                order.total ??
+                orderItems.reduce((sum, line) => sum + line.lineTotal, 0);
+
+              return (
               <Card key={order._id}>
                 <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-mono text-xs font-bold text-[#6b5e57]">
-                        #{order._id.slice(-8)}
+                        {order.orderNumber || `#${order._id.slice(-8)}`}
                       </span>
                       <StatusBadge status={order.status} />
+                      <span className="text-xs font-bold text-[#d63626]">
+                        {formatCurrency(orderTotal)}
+                      </span>
                       <span className="text-xs text-[#9c8f86]">
                         {formatDateTime(order.createdAt)}
                       </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-[#4c413b]">
-                      <Link
-                        href={`/menu/${order.itemId}`}
-                        className="font-semibold text-[#d63626] hover:underline"
-                      >
-                        {order.itemName || `Menu Item #${order.itemId.slice(-6)}`}
-                      </Link>
+                      {orderItems.length === 1 ? (
+                        <Link
+                          href={`/menu/${orderItems[0].itemId}`}
+                          className="font-semibold text-[#d63626] hover:underline"
+                        >
+                          {orderItems[0].itemName}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold text-[#1a1614]">
+                          {orderItems.length} menu items
+                        </span>
+                      )}
                       <span className="inline-flex items-center gap-1">
                         <UserIcon className="h-3.5 w-3.5" />
                         {order.customerName || `Customer #${order.customerId.slice(-6)}`}
                       </span>
                     </div>
+
+                    <ul className="space-y-1 rounded-lg bg-[#fbf5ee] px-3 py-2 text-xs text-[#5c5049]">
+                      {orderItems.map((line, index) => (
+                        <li
+                          key={`${order._id}-${line.itemId}-${index}`}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <span>
+                            {line.quantity} × {line.itemName}
+                          </span>
+                          <span className="font-semibold">
+                            {formatCurrency(line.lineTotal)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
 
                     <div className="flex flex-wrap gap-4 text-xs text-[#6b5e57]">
                       <span className="inline-flex items-center gap-1">
@@ -233,7 +274,8 @@ export default function VendorOrdersPage() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+              );
+            })}
           </div>
         )}
       </DashboardShell>

@@ -3,26 +3,23 @@
 import { Suspense, useEffect, useState, use } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  Calendar,
   CheckCircle2,
-  Loader2,
   MapPin,
-  MessageSquare,
-  ShieldAlert,
+  Minus,
+  Plus,
+  ShoppingCart,
   Store,
 } from "lucide-react";
-import { useAuth } from "@/context/auth-context";
-import { ApiError, menuApi, ordersApi } from "@/lib/api-client";
+import { menuApi } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/constants";
 import type { MenuItem } from "@/types";
+import { useCart } from "@/context/cart-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function MenuDetailsContent({
@@ -31,19 +28,14 @@ function MenuDetailsContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const router = useRouter();
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { addItem, getQuantity } = useCart();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [deliveryDate, setDeliveryDate] = useState("");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [orderPlacedId, setOrderPlacedId] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -67,40 +59,6 @@ function MenuDetailsContent({
       active = false;
     };
   }, [id]);
-
-  const handleOrderSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!item || submitting) return;
-
-    if (!deliveryDate) {
-      toast.error("Please select a delivery date.");
-      return;
-    }
-    if (deliveryAddress.trim().length < 5) {
-      toast.error("Delivery address must be at least 5 characters.");
-      return;
-    }
-
-    try {
-      setSubmitting(true);
-      const res = await ordersApi.createOrder({
-        itemId: item._id,
-        deliveryDate,
-        deliveryAddress: deliveryAddress.trim(),
-        message: message.trim() || undefined,
-      });
-      setOrderPlacedId(res.order._id);
-      toast.success("Order placed! You can track it in My Orders.");
-    } catch (err) {
-      const msg =
-        err instanceof ApiError
-          ? err.message
-          : "Could not submit your order. Please try again.";
-      toast.error(msg);
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -137,7 +95,38 @@ function MenuDetailsContent({
     );
   }
 
-  const minDate = new Date().toISOString().split("T")[0];
+  const discount = Number(item.discountPercent) || 0;
+  const effectivePrice =
+    discount > 0
+      ? Math.round(item.price * (1 - discount / 100) * 100) / 100
+      : item.price;
+  const isAvailable = item.isAvailable !== false && item.status === "approved";
+  const inCart = getQuantity(item._id);
+  const lineTotal = Math.round(effectivePrice * quantity * 100) / 100;
+
+  const handleAddToCart = () => {
+    if (!isAvailable) {
+      toast.error("This pizza is currently unavailable.");
+      return;
+    }
+    addItem(
+      {
+        itemId: item._id,
+        itemName: item.itemName,
+        itemImage: item.images?.[0] || null,
+        unitPrice: effectivePrice,
+        originalPrice: item.price,
+        discountPercent: discount,
+        vendorId: item.vendorId,
+        vendorName: item.vendorName,
+      },
+      quantity
+    );
+    setJustAdded(true);
+    toast.success(
+      `${quantity} × ${item.itemName} added to your cart.`
+    );
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -156,11 +145,19 @@ function MenuDetailsContent({
             <Image
               src={selectedImage || "/pizza-placeholder.svg"}
               alt={item.itemName}
+              unoptimized
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 55vw"
               className="object-cover"
             />
+            {!isAvailable && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#1a1614]/60">
+                <span className="rounded-full bg-white px-5 py-2 text-sm font-bold text-red-700">
+                  Currently Unavailable
+                </span>
+              </div>
+            )}
           </div>
 
           {item.images && item.images.length > 1 && (
@@ -179,6 +176,7 @@ function MenuDetailsContent({
                   <Image
                     src={img}
                     alt={`${item.itemName} photo ${i + 1}`}
+                    unoptimized
                     fill
                     sizes="96px"
                     className="object-cover"
@@ -189,11 +187,14 @@ function MenuDetailsContent({
           )}
         </div>
 
-        {/* Right: Info & Order Form */}
+        {/* Right: Info & Cart Actions */}
         <div className="space-y-6">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary">{item.category}</Badge>
+              <Badge variant={isAvailable ? "success" : "danger"}>
+                {isAvailable ? "Available" : "Unavailable"}
+              </Badge>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6b5e57]">
                 <MapPin className="h-3.5 w-3.5 text-[#f27d24]" />
                 {item.location}
@@ -211,160 +212,125 @@ function MenuDetailsContent({
               {item.itemName}
             </h1>
 
-            <p className="text-2xl font-extrabold text-[#d63626]">
-              {formatCurrency(item.price)}
-            </p>
+            <div className="flex flex-wrap items-baseline gap-2">
+              <p className="text-2xl font-extrabold text-[#d63626]">
+                {formatCurrency(effectivePrice)}
+              </p>
+              {discount > 0 && (
+                <>
+                  <span className="text-sm font-medium text-[#9c8f86] line-through">
+                    {formatCurrency(item.price)}
+                  </span>
+                  <Badge variant="danger">-{discount}% OFF</Badge>
+                </>
+              )}
+            </div>
 
             <p className="text-sm leading-relaxed text-[#5c5049]">
               {item.description}
             </p>
           </div>
 
-          {/* Order Card */}
           <Card>
             <CardHeader>
-              <CardTitle>Place Pizza Order</CardTitle>
+              <CardTitle>Add Pizza to Cart</CardTitle>
             </CardHeader>
-            <CardContent>
-              {authLoading ? (
-                <div className="flex items-center gap-2 py-4 text-sm text-[#6b5e57]">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Checking your account...
-                </div>
-              ) : !isAuthenticated ? (
-                <div className="space-y-4 rounded-xl bg-[#fbf5ee] p-4">
-                  <p className="text-sm text-[#4c413b]">
-                    Sign in with your Customer account to submit a delivery
-                    order for this item.
-                  </p>
-                  <Button
-                    variant="primary"
-                    className="w-full"
-                    onClick={() =>
-                      router.push(
-                        `/sign-in?callbackUrl=${encodeURIComponent(`/menu/${id}`)}`
-                      )
-                    }
-                  >
-                    Sign In to Order
-                  </Button>
-                </div>
-              ) : user?.role !== "customer" ? (
-                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
-                  <div>
-                    <p className="font-semibold">Customer Account Required</p>
-                    <p className="mt-1 text-xs">
-                      You are signed in as a <strong>{user?.role}</strong>. Only
-                      customer accounts can place pizza orders.
-                    </p>
-                  </div>
-                </div>
-              ) : orderPlacedId ? (
-                <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-                  <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-emerald-900">
-                      Order Confirmed!
-                    </h3>
-                    <p className="mt-1 text-xs text-emerald-800">
-                      Order ID: <span className="font-mono">{orderPlacedId}</span>
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-                    <Link href="/dashboard/customer/orders">
-                      <Button variant="primary" size="sm">
-                        Track My Orders
-                      </Button>
-                    </Link>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setOrderPlacedId(null);
-                        setDeliveryDate("");
-                        setDeliveryAddress("");
-                        setMessage("");
-                      }}
-                    >
-                      Place Another Order
-                    </Button>
-                  </div>
+            <CardContent className="space-y-4">
+              {!isAvailable ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  This menu item is not currently available for ordering. Please
+                  choose another approved pizza from the menu.
                 </div>
               ) : (
-                <form onSubmit={handleOrderSubmit} className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="deliveryDate"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4c413b]"
-                    >
-                      <Calendar className="h-3.5 w-3.5 text-[#d63626]" />
-                      Delivery Date
-                    </label>
-                    <Input
-                      id="deliveryDate"
-                      type="date"
-                      min={minDate}
-                      required
-                      value={deliveryDate}
-                      onChange={(e) => setDeliveryDate(e.target.value)}
-                    />
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#6b5e57]">
+                        Quantity
+                      </p>
+                      <p className="mt-1 text-xs text-[#9c8f86]">
+                        {inCart > 0
+                          ? `${inCart} already in your cart`
+                          : "Add multiple pizzas in one checkout"}
+                      </p>
+                    </div>
+                    <div className="inline-flex items-center rounded-xl border border-[#eadfd3] bg-white">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-l-xl text-[#4c413b] transition hover:bg-[#f7f0e8] disabled:cursor-not-allowed disabled:opacity-40"
+                        disabled={quantity <= 1}
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span
+                        aria-live="polite"
+                        className="w-12 text-center text-sm font-bold text-[#1a1614]"
+                      >
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-r-xl text-[#4c413b] transition hover:bg-[#f7f0e8] disabled:cursor-not-allowed disabled:opacity-40"
+                        disabled={quantity >= 99}
+                        onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="deliveryAddress"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4c413b]"
-                    >
-                      <MapPin className="h-3.5 w-3.5 text-[#d63626]" />
-                      Delivery Address
-                    </label>
-                    <Input
-                      id="deliveryAddress"
-                      type="text"
-                      required
-                      minLength={5}
-                      placeholder="Street, apartment/suite, city..."
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="orderMessage"
-                      className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4c413b]"
-                    >
-                      <MessageSquare className="h-3.5 w-3.5 text-[#f27d24]" />
-                      Delivery Note (Optional)
-                    </label>
-                    <Textarea
-                      id="orderMessage"
-                      rows={3}
-                      maxLength={500}
-                      placeholder="Extra napkins, ring doorbell, crust preference..."
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                    />
+                  <div className="flex items-center justify-between rounded-xl bg-[#fbf5ee] px-4 py-3 text-sm">
+                    <span className="font-semibold text-[#4c413b]">
+                      Item subtotal
+                    </span>
+                    <span className="font-bold text-[#d63626]">
+                      {formatCurrency(lineTotal)}
+                    </span>
                   </div>
 
                   <Button
-                    type="submit"
+                    type="button"
                     variant="primary"
                     size="lg"
-                    className="w-full"
-                    disabled={submitting}
+                    className="w-full gap-2"
+                    onClick={handleAddToCart}
                   >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Submitting Order...
-                      </>
-                    ) : (
-                      `Submit Order • ${formatCurrency(item.price)}`
-                    )}
+                    <ShoppingCart className="h-4 w-4" />
+                    Add to Cart • {formatCurrency(lineTotal)}
                   </Button>
-                </form>
+
+                  {justAdded && (
+                    <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>
+                        Added to your cart. Your cart is saved on this device
+                        while you keep browsing.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Link href="/cart" className="flex-1">
+                      <Button variant="outline" className="w-full gap-2">
+                        <ShoppingCart className="h-4 w-4" />
+                        Go to Cart
+                      </Button>
+                    </Link>
+                    <Link href="/menu" className="flex-1">
+                      <Button variant="ghost" className="w-full">
+                        Continue Shopping
+                      </Button>
+                    </Link>
+                  </div>
+
+                  <p className="text-center text-xs text-[#9c8f86]">
+                    You will be asked to sign in with a Customer account at
+                    checkout. Your cart is preserved.
+                  </p>
+                </>
               )}
             </CardContent>
           </Card>

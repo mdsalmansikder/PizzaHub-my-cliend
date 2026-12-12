@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Plus_Jakarta_Sans, Fraunces, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/context/auth-context";
+import { CartProvider } from "@/context/cart-context";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import "./globals.css";
@@ -40,22 +41,24 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-[#fffdf9] text-[#1a1614]">
         <AuthProvider>
-          <Suspense
-            fallback={<div className="h-16 border-b border-[#eadfd3] bg-[#fffdf9]" />}
-          >
-            <Navbar />
-          </Suspense>
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <Toaster
-            position="top-right"
-            richColors
-            toastOptions={{
-              style: {
-                borderRadius: "14px",
-              },
-            }}
-          />
+          <CartProvider>
+            <Suspense
+              fallback={<div className="h-16 border-b border-[#eadfd3] bg-[#fffdf9]" />}
+            >
+              <Navbar />
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <Footer />
+            <Toaster
+              position="top-right"
+              richColors
+              toastOptions={{
+                style: {
+                  borderRadius: "14px",
+                },
+              }}
+            />
+          </CartProvider>
         </AuthProvider>
       </body>
     </html>

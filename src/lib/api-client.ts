@@ -252,6 +252,24 @@ export const ordersApi = {
       body: JSON.stringify(payload),
     }),
 
+  createCartOrder: (payload: {
+    items: Array<{ itemId: string; quantity: number }>;
+    deliveryDate: string;
+    deliveryAddress: string;
+    message?: string;
+  }) =>
+    apiRequest<{
+      order: Order;
+      orders: Order[];
+      orderIds: string[];
+      orderGroupId: string;
+      total: number;
+    }>("/api/orders", {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify(payload),
+    }),
+
   getMyOrders: () =>
     apiRequest<{ orders: Order[] }>("/api/orders/my-orders", { auth: true }),
 
@@ -385,6 +403,16 @@ export const adminApi = {
       { auth: true }
     );
   },
+
+  updateOrderStatus: (id: string, status: OrderStatus) =>
+    apiRequest<{ order: Order }>(
+      `/api/admin/orders/${encodeURIComponent(id)}/status`,
+      {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ status }),
+      }
+    ),
 
   getTransactions: (params: { page?: number; limit?: number } = {}) => {
     const qs = new URLSearchParams();

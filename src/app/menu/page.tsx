@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MenuCard } from "@/components/menu-card";
 
-type SortOption = "newest" | "price_asc" | "price_desc";
+type SortOption = "newest" | "popular" | "price_asc" | "price_desc";
 
 function MenuBrowseContent() {
   const router = useRouter();
@@ -244,6 +244,7 @@ function MenuBrowseContent() {
               className="h-11 w-full rounded-xl border border-[#eadfd3] bg-white pl-10 pr-3 text-sm font-medium text-[#1a1614] focus:border-[#d63626] focus:outline-none focus:ring-2 focus:ring-[#d63626]/20"
             >
               <option value="newest">Sort: Newest First</option>
+              <option value="popular">Sort: Most Popular</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
             </select>
