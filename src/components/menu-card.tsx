@@ -9,12 +9,14 @@ import { MapPin, ArrowRight, ShoppingCart, Store } from "lucide-react";
 import type { MenuItem } from "@/types";
 import { formatCurrency } from "@/lib/constants";
 import { useCart } from "@/context/cart-context";
+import { useOrderingGuard } from "@/lib/use-ordering-guard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }) {
   const router = useRouter();
   const { addItem, getQuantity } = useCart();
+  const { ensureCustomer } = useOrderingGuard();
   const coverImage = item.images?.[0] || "/pizza-placeholder.svg";
   const discount = Number(item.discountPercent) || 0;
   const effectivePrice =
@@ -27,6 +29,9 @@ export function MenuCard({ item, index = 0 }: { item: MenuItem; index?: number }
   const handleAddToCart = () => {
     if (!isAvailable) {
       toast.error("This pizza is currently unavailable.");
+      return;
+    }
+    if (!ensureCustomer(`/menu/${item._id}`)) {
       return;
     }
     addItem(

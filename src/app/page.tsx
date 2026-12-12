@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -21,8 +22,7 @@ import {
   Truck,
 } from "lucide-react";
 import { menuApi } from "@/lib/api-client";
-import { useAuth } from "@/context/auth-context";
-import { useSession } from "@/lib/auth-client";
+import { useOrderingGuard } from "@/lib/use-ordering-guard";
 import { PIZZA_CATEGORIES } from "@/lib/constants";
 import type { MenuItem } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -33,12 +33,8 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80";
 
 export default function HomePage() {
-  const { user, isLoading: profileLoading } = useAuth();
-  const { data: session, isPending: sessionPending } = useSession();
-  const roleLoading =
-    sessionPending ||
-    (Boolean(session?.user?.id) && (!user || profileLoading));
-  const showFeatured = !roleLoading && user?.role !== "vendor";
+  const router = useRouter();
+  const { ensureCustomer, isAuthenticated } = useOrderingGuard();
 
   const [featured, setFeatured] = useState<MenuItem[]>([]);
   const [popular, setPopular] = useState<MenuItem[]>([]);
@@ -46,14 +42,12 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadFeatured = useCallback(async (includeFeatured: boolean) => {
+  const loadFeatured = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       const [latestRes, popularRes, dealsRes] = await Promise.all([
-        includeFeatured
-          ? menuApi.getPublicItems({ limit: 6, sort: "newest" })
-          : Promise.resolve({ items: [] as MenuItem[] }),
+        menuApi.getPublicItems({ limit: 6, sort: "newest" }),
         menuApi.getPublicItems({ limit: 3, sort: "popular" }),
         menuApi.getPublicItems({ limit: 3, discounted: true }),
       ]);
@@ -70,12 +64,20 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (roleLoading) return;
     const t = setTimeout(() => {
-      void loadFeatured(showFeatured);
+      void loadFeatured();
     }, 0);
     return () => clearTimeout(t);
-  }, [roleLoading, showFeatured, loadFeatured]);
+  }, [loadFeatured]);
+
+  const handleOrderNow = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (!isAuthenticated) {
+      ensureCustomer("/menu");
+      return;
+    }
+    router.push("/menu");
+  };
 
   return (
     <div className="flex flex-col">
@@ -167,6 +169,7 @@ export default function HomePage() {
                 </div>
                 <Link
                   href="/menu"
+                  onClick={handleOrderNow}
                   className="hidden rounded-lg bg-[#1a1614] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#d63626] sm:inline-block"
                 >
                   Order Now
@@ -178,8 +181,7 @@ export default function HomePage() {
       </section>
 
       {/* B. Featured Menu Items */}
-      {showFeatured && (
-        <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-[#d63626]">
@@ -221,7 +223,7 @@ export default function HomePage() {
               variant="outline"
               size="sm"
               className="mt-4"
-              onClick={() => void loadFeatured(showFeatured)}
+              onClick={() => void loadFeatured()}
             >
               Retry
             </Button>
@@ -256,8 +258,7 @@ export default function HomePage() {
             ))}
           </div>
         )}
-        </section>
-      )}
+      </section>
 
       {/* C. Promotional Banner */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">

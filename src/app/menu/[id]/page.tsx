@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { menuApi } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/constants";
+import { useOrderingGuard } from "@/lib/use-ordering-guard";
 import type { MenuItem } from "@/types";
 import { useCart } from "@/context/cart-context";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ function MenuDetailsContent({
 }) {
   const { id } = use(params);
   const { addItem, getQuantity } = useCart();
+  const { ensureCustomer } = useOrderingGuard();
 
   const [item, setItem] = useState<MenuItem | null>(null);
   const [selectedImage, setSelectedImage] = useState<string>("");
@@ -107,6 +109,9 @@ function MenuDetailsContent({
   const handleAddToCart = () => {
     if (!isAvailable) {
       toast.error("This pizza is currently unavailable.");
+      return;
+    }
+    if (!ensureCustomer(`/menu/${item._id}`)) {
       return;
     }
     addItem(

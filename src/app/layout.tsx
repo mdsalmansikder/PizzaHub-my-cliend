@@ -39,7 +39,10 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakarta.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#fffdf9] text-[#1a1614]">
+      <body
+        className="flex min-h-full flex-col bg-[#fffdf9] text-[#1a1614]"
+        suppressHydrationWarning
+      >
         <AuthProvider>
           <CartProvider>
             <Suspense

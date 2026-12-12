@@ -5,7 +5,7 @@ PizzaHub is a full-stack pizza ordering, local pizzeria marketplace, and deliver
 ## Features
 
 - **Public Marketplace**:
-  - Hero banner, featured approved menu items (public to guests and customers, hidden from signed-in vendors), 6 curated pizza categories, ordering workflow, and vendor partner section.
+  - Hero banner, featured approved menu items (public to everyone, including guests and signed-in vendors), 6 curated pizza categories, ordering workflow, and vendor partner section. Ordering actions remain customer-only.
   - **Browse Menu (`/menu`)** with server-backed search (name & description), category filtering, location filtering, sorting (`newest`, `popular`, `price_asc`, `price_desc`), pagination, and URL query synchronization.
   - **Menu Details (`/menu/[id]`)** with photo gallery and customer delivery order form (date, address, optional kitchen note).
   - Custom 404 page (`/not-found`).
@@ -80,7 +80,7 @@ The Browse Menu page synchronizes filters (`search`, `category`, `location`, `so
 - Displays an Account Suspended screen for blocked users (`isBlocked: true`).
 - Redirects authenticated users with a different role to their own dashboard (`/dashboard/customer`, `/dashboard/vendor`, or `/dashboard/admin`).
 - All authorization is independently enforced by the backend via JWT verification (`verifyToken`) and role middleware (`requireCustomer`, `requireVendor`, `requireAdmin`).
-- Customer order creation is restricted to the authenticated customer role on the backend; hiding the homepage section for vendors is not the authorization boundary.
+- Customer order creation is restricted to the authenticated customer role on the backend. Guests are redirected to sign-in with a return URL when they attempt Buy Now, Add to Cart, Order Now, or Checkout; vendor and admin accounts can browse publicly but cannot use customer ordering flows.
 
 ## Links
 

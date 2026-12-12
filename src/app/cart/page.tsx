@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Minus,
@@ -13,12 +14,15 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { formatCurrency } from "@/lib/constants";
+import { useOrderingGuard } from "@/lib/use-ordering-guard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CartPage() {
+  const router = useRouter();
+  const { ensureCustomer } = useOrderingGuard();
   const {
     items,
     totalItems,
@@ -30,6 +34,11 @@ export default function CartPage() {
     removeItem,
     clearCart,
   } = useCart();
+
+  const handleProceedToCheckout = () => {
+    if (!ensureCustomer("/checkout")) return;
+    router.push("/checkout");
+  };
 
   if (!isHydrated) {
     return (
@@ -225,12 +234,16 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <Link href="/checkout" className="block">
-                <Button variant="primary" size="lg" className="w-full gap-2">
-                  Proceed to Checkout
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                className="w-full gap-2"
+                onClick={handleProceedToCheckout}
+              >
+                Proceed to Checkout
+                <ArrowRight className="h-4 w-4" />
+              </Button>
 
               <p className="text-center text-xs text-[#9c8f86]">
                 You will confirm your delivery address and place the order on
